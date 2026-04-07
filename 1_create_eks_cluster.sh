@@ -1,0 +1,1 @@
+eksctl create cluster --region ap-northeast-2 --version 1.35

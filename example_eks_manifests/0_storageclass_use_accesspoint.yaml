@@ -1,0 +1,29 @@
+# Static provisioning — 미리 생성된 EFS Access Point를 직접 참조하는 방식.
+# 사전 조건:
+#   1. EFS Access Point 수동 생성
+#      aws efs create-access-point --file-system-id <FSId>
+#   2. 아래 PersistentVolume의 volumeHandle을 실제 ID로 교체
+#      형식: <FileSystemId>::<AccessPointId>
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: efs-sc-ap
+provisioner: efs.csi.aws.com
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: efs-pv-ap
+spec:
+  capacity:
+    storage: 5Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: efs-sc-ap
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: fs-090d10efce7719aa6::fsap-067a475e67af71f25  # TODO: 실제 Access Point ID로 변경
